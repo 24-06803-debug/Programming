@@ -70,6 +70,7 @@ The transaction:
 
 ## Sample Output
 Go Green, Get Points! Recycle with Eco-Points and GreenPath.
+
 Enter (L) to Login, (S) to Signup, or (E) to Exit: S
 
 Enter Username: Hannah Faith
@@ -119,6 +120,7 @@ Select delivery method (P=Pickup, D=Self-Delivery): D
 Enter Date & Time (e.g. 12-03-25 10:00 AM): 12-05-25 1:00 AM
 
 TRANSACTION DETAILS
+
 Recycler: hannah faith
 Points Earned: 3
 Equivalent Peso: 0.75 PHP
