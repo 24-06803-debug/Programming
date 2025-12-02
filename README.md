@@ -121,21 +121,15 @@ Enter Date & Time (e.g. 12-03-25 10:00 AM): 12-05-25 1:00 AM
 
 TRANSACTION DETAILS
 
-Recycler: hannah faith
-
-Points Earned: 3
-
-Equivalent Peso: 0.75 PHP
-
-Method: Self-Delivery
-
-Company Address: GreenPath Recycling Center, Main St. 123
-
-Date & Time: 12-06-25 1:00 AM
-
-Items:
-- E-Waste (2 pieces)
-- Plastic Product (12 pieces)
+-Recycler: hannah faith
+-Points Earned: 3
+-Equivalent Peso: 0.75 PHP
+-Method: Self-Delivery
+-Company Address: GreenPath Recycling Center, Main St. 123
+-Date & Time: 12-06-25 1:00 AM
+-Items:
+ - E-Waste (2 pieces)
+ - Plastic Product (12 pieces)
 
 Your Total Points: 3
 Peso Equivalent: 0.75 PHP
