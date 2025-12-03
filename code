@@ -1,0 +1,423 @@
+import java.util.InputMismatchException;
+import java.util.Scanner;
+import java.util.ArrayList;
+
+public class EcoPointsSystem {
+
+    private static final double PESO_PER_POINT = 0.25;
+
+    public static void main(String[] args) {
+        SystemManager manager = new SystemManager();
+        manager.start();
+    }
+
+    // ============================================================
+    // 1. ABSTRACTION & INHERITANCE: RecyclableItem
+    // ============================================================
+
+    public abstract static class RecyclableItem {
+        protected String name;
+        protected int pieces;
+        protected final double POINTS_PER_PIECE;
+
+        public RecyclableItem(String name, double pointsPerPiece) {
+            this.name = name;
+            this.POINTS_PER_PIECE = pointsPerPiece;
+        }
+
+        public abstract int calculateTotalPoints();
+
+        public String getName() {
+            return name;
+        }
+
+        public void setPieces(int pieces) {
+            this.pieces = pieces;
+        }
+
+        protected int calculateBasePoints() {
+            return pieces / 3;
+        }
+    }
+
+    public static class PlasticBottle extends RecyclableItem {
+        private static final double PLASTIC_POINTS = 1.0;
+
+        public PlasticBottle(int pieces) {
+            super("Plastic Bottle", PLASTIC_POINTS);
+            setPieces(pieces);
+        }
+
+        @Override
+        public int calculateTotalPoints() {
+            return calculateBasePoints();
+        }
+    }
+
+    public static class AluminumCan extends RecyclableItem {
+        private static final double CAN_POINTS = 1.5;
+
+        public AluminumCan(int pieces) {
+            super("Aluminum Can", CAN_POINTS);
+            setPieces(pieces);
+        }
+
+        @Override
+        public int calculateTotalPoints() {
+            return (int) (calculateBasePoints() * CAN_POINTS);
+        }
+    }
+
+    public static class PaperProduct extends RecyclableItem {
+        private static final double PAPER_POINTS = 0.5;
+
+        public PaperProduct(int pieces) {
+            super("Paper Product", PAPER_POINTS);
+            setPieces(pieces);
+        }
+
+        @Override
+        public int calculateTotalPoints() {
+            return (int) (calculateBasePoints() * PAPER_POINTS);
+        }
+    }
+
+    // ============================================================
+    // 2. ENCAPSULATION — USER CLASS
+    // ============================================================
+
+    public static class User {
+        private String username;
+        private String email;
+        private String password;
+        private int pointsTotal;
+        private int age;
+        private String gender;
+
+        public User(String username, String email, String password, int age, String gender) {
+            this.username = username;
+            this.email = email;
+            this.password = password;
+            this.pointsTotal = 0;
+            this.age = age;
+            this.gender = gender;
+        }
+
+        public String getUsername() { return username; }
+        public String getEmail() { return email; }
+        public String getPassword() { return password; }
+        public int getPointsTotal() { return pointsTotal; }
+
+        public void addPoints(int points) {
+            this.pointsTotal += points;
+        }
+    }
+
+    // ============================================================
+    // 3. TRANSACTION CLASS
+    // ============================================================
+
+    public static class Transaction {
+        private User user;
+        private RecyclableItem[] itemsDeposited;
+        private int totalPoints;
+        private double totalPesoValue;
+        private String deliveryMethod;
+        private String address;
+        private String contactNumber;
+        private String dateTime;
+        private double deliveryFee;
+
+        public Transaction(User user, ArrayList<RecyclableItem> itemsList,
+                           String deliveryMethod, String address, String contactNumber,
+                           String dateTime, double deliveryFee) {
+
+            this.user = user;
+            this.itemsDeposited = itemsList.toArray(new RecyclableItem[0]);
+            this.deliveryMethod = deliveryMethod;
+            this.address = address;
+            this.contactNumber = contactNumber;
+            this.dateTime = dateTime;
+            this.deliveryFee = deliveryFee;
+
+            calculateTransactionTotals();
+        }
+
+        private void calculateTransactionTotals() {
+            int points = 0;
+            for (RecyclableItem item : itemsDeposited) {
+                points += item.calculateTotalPoints();
+            }
+            this.totalPoints = points;
+            this.totalPesoValue = points * PESO_PER_POINT;
+            this.user.addPoints(points);
+        }
+
+        public String getDetails() {
+            StringBuilder sb = new StringBuilder();
+
+            sb.append("\n===============================");
+            sb.append("\n       TRANSACTION DETAILS     ");
+            sb.append("\n===============================");
+
+            sb.append("\nRecycler: ").append(user.getUsername());
+            sb.append("\nPoints Earned: ").append(totalPoints);
+            sb.append(String.format("\nEquivalent Peso: %.2f PHP", totalPesoValue));
+            sb.append("\nMethod: ").append(deliveryMethod);
+
+            if (deliveryMethod.equals("Pickup")) {
+                sb.append("\nAddress: ").append(address);
+                sb.append("\nContact: ").append(contactNumber);
+                sb.append(String.format("\nDelivery Fee: %.2f PHP", deliveryFee));
+            } else {
+                sb.append("\nCompany Address: GreenPath Recycling Center, Main St. 123");
+            }
+
+            sb.append("\nDate & Time: ").append(dateTime);
+            sb.append("\nCompany: GreenPath Eco Recycling");
+
+            sb.append("\n\nItems Deposited:");
+            for (RecyclableItem item : itemsDeposited) {
+                sb.append(String.format("\n → %s (%d pieces)", item.getName(), item.pieces));
+            }
+
+            sb.append("\n-------------------------------\n");
+
+            return sb.toString();
+        }
+    }
+
+    // ============================================================
+    // 4. SYSTEM MANAGER (Main Logic)
+    // ============================================================
+
+    public static class SystemManager {
+        private Scanner scanner = new Scanner(System.in);
+        private ArrayList<User> userDatabase = new ArrayList<>();
+        private User currentUser = null;
+
+        public SystemManager() {
+            userDatabase.add(new User("TestUser", "test@eco.com", "pass123", 30, "M"));
+        }
+
+        public void start() {
+            loading();
+            welcomePage();
+            authenticate();
+
+            if (currentUser != null) {
+                processTransaction();
+            }
+        }
+
+        private void loading() {
+            System.out.println("Loading...");
+            try { Thread.sleep(800); } catch (InterruptedException e) {}
+        }
+
+        private void welcomePage() {
+            System.out.println("========================================");
+            System.out.println("   GO GREEN, GET POINTS! (ECO-POINTS)   ");
+            System.out.println("========================================");
+        }
+
+        private void authenticate() {
+            System.out.println("\nLogin to your account or sign up.");
+            System.out.print("Enter (L) to LOGIN or (S) to SIGNUP: ");
+
+            String choice = scanner.nextLine().trim().toUpperCase();
+
+            if (choice.equals("L")) login();
+            else if (choice.equals("S")) signup();
+            else System.out.println("Invalid choice. Exiting...");
+        }
+
+        private void login() {
+            System.out.println("\n================");
+            System.out.println("     LOGIN     ");
+            System.out.println("================");
+
+            System.out.print("Enter Email: ");
+            String email = scanner.nextLine();
+
+            System.out.print("Enter Password: ");
+            String password = scanner.nextLine();
+
+            for (User user : userDatabase) {
+                if (user.getEmail().equalsIgnoreCase(email) && user.getPassword().equals(password)) {
+                    currentUser = user;
+                    System.out.println("\nWelcome back, " + currentUser.getUsername() + "!");
+                    return;
+                }
+            }
+
+            System.out.println("\nLogin failed! Invalid credentials.");
+        }
+
+        private void signup() {
+            System.out.println("\n================");
+            System.out.println("     SIGNUP    ");
+            System.out.println("================");
+
+            System.out.print("Enter Username: ");
+            String username = scanner.nextLine();
+
+            System.out.print("Enter Email: ");
+            String email = scanner.nextLine();
+
+            System.out.print("Create Password: ");
+            String password = scanner.nextLine();
+
+            int age = -1;
+            while (age < 10 || age > 100) {
+                try {
+                    System.out.print("Enter Age: ");
+                    age = scanner.nextInt();
+                    scanner.nextLine();
+                } catch (Exception e) {
+                    System.out.println("Invalid age.");
+                    scanner.nextLine();
+                }
+            }
+
+            System.out.print("Enter Gender: ");
+            String gender = scanner.nextLine();
+
+            User newUser = new User(username, email, password, age, gender);
+            userDatabase.add(newUser);
+            currentUser = newUser;
+
+            System.out.println("\nSignup successful! Welcome, " + currentUser.getUsername() + "!");
+        }
+
+        private void processTransaction() {
+            ArrayList<RecyclableItem> itemsList = new ArrayList<>();
+            boolean done = false;
+
+            System.out.println("\n==============================================");
+            System.out.println("  CATEGORY SELECTION (3 PIECES = 1 POINT)     ");
+            System.out.println("==============================================");
+
+            while (!done) {
+                System.out.println("\nAvailable Categories:");
+                System.out.println("1. Plastic Bottles");
+                System.out.println("2. Aluminum Cans");
+                System.out.println("3. Paper Products");
+                System.out.println("4. DONE Selecting");
+                System.out.print("Choose category (1-4): ");
+
+                try {
+                    int choice = scanner.nextInt();
+                    scanner.nextLine();
+
+                    int pieces = 0;
+
+                    if (choice >= 1 && choice <= 3) {
+                        pieces = getValidPieceCount();
+                    }
+
+                    switch (choice) {
+                        case 1 -> itemsList.add(new PlasticBottle(pieces));
+                        case 2 -> itemsList.add(new AluminumCan(pieces));
+                        case 3 -> itemsList.add(new PaperProduct(pieces));
+                        case 4 -> {
+                            if (itemsList.isEmpty()) {
+                                System.out.println("Select at least one item!");
+                            } else done = true;
+                        }
+                        default -> System.out.println("Invalid choice!");
+                    }
+
+                } catch (InputMismatchException e) {
+                    System.out.println("Invalid input!");
+                    scanner.nextLine();
+                }
+            }
+
+            handleDelivery(itemsList);
+        }
+
+        private int getValidPieceCount() {
+            int pieces = -1;
+            while (pieces < 0) {
+                try {
+                    System.out.print("How many pieces? ");
+                    pieces = scanner.nextInt();
+                    scanner.nextLine();
+                    if (pieces < 0) System.out.println("Pieces cannot be negative!");
+                } catch (InputMismatchException e) {
+                    System.out.println("Invalid number!");
+                    scanner.nextLine();
+                }
+            }
+            return pieces;
+        }
+
+        private void handleDelivery(ArrayList<RecyclableItem> itemsList) {
+            System.out.println("\n=========================");
+            System.out.println("     DELIVERY METHOD     ");
+            System.out.println("=========================");
+
+            System.out.print("Select (P) Pickup or (D) Self-Deliver: ");
+            String method = scanner.nextLine().trim().toUpperCase();
+
+            String address = "N/A";
+            String contact = "N/A";
+            String dateTime = "N/A";
+            double fee = 0;
+
+            System.out.println("\n===============");
+            System.out.println("     DETAILS   ");
+            System.out.println("===============");
+
+            if (method.equals("P")) {
+                System.out.println("Pickup Details (50 PHP Fee)");
+                fee = 50;
+
+                System.out.print("Enter Address: ");
+                address = scanner.nextLine();
+
+                System.out.print("Enter Contact: ");
+                contact = scanner.nextLine();
+
+                System.out.print("Enter Date & Time: ");
+                dateTime = scanner.nextLine();
+
+            } else {
+                System.out.println("Self-Deliver Selected");
+                System.out.print("Enter Date & Time: ");
+                dateTime = scanner.nextLine();
+            }
+
+            Transaction t = new Transaction(
+                    currentUser,
+                    itemsList,
+                    method.equals("P") ? "Pickup" : "Self-Deliver",
+                    address,
+                    contact,
+                    dateTime,
+                    fee
+            );
+
+            finishTransaction(t);
+        }
+
+        private void finishTransaction(Transaction t) {
+            System.out.println("\n===============================");
+            System.out.println("     TRANSACTION COMPLETE      ");
+            System.out.println("===============================");
+
+            System.out.println(t.getDetails());
+
+            System.out.println("\n===============================");
+            System.out.println("    YOUR CURRENT ECO POINTS     ");
+            System.out.println("===============================");
+
+            System.out.println("Total Points: " + currentUser.getPointsTotal());
+            System.out.println(String.format("Total Peso Value: %.2f PHP",
+                    currentUser.getPointsTotal() * PESO_PER_POINT));
+
+            System.out.println("\nThank you for recycling with GreenPath!");
+        }
+    }
+}
